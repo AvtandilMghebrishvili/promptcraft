@@ -22,6 +22,9 @@ jobs:
       - name: Rebuild the CSV
         run: python3 scripts/build_csv.py
 
+      - name: Build the site data
+        run: python3 scripts/build_site.py
+
       - name: Fail if data/prompts.csv is out of date
         run: |
           if ! git diff --quiet -- data/prompts.csv; then
