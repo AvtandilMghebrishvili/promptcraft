@@ -9,6 +9,36 @@ languages, and recorded here.
 
 ---
 
+## [Unreleased] — 2026-12-06
+
+**279 → 308 prompts**, and the library becomes a website.
+
+**Added**
+- `library/web/` — a new Web & UI category for v0, Lovable, Bolt and Cursor, written from scratch:
+  - `sections.md` 10 — hero (2), bento features, pricing toggle, testimonial marquee, FAQ,
+    condensing navbar, stats count-up, footer + newsletter, and a "remix two references" prompt
+  - `landing-pages.md` 6 — SaaS, restaurant, real-estate development, portfolio, event, and an
+    audit-before-rebuild prompt
+  - `backgrounds-motion.md` 8 — mesh gradient, interactive dot grid, WebGL shader, 3D coverflow,
+    scroll-driven storytelling, micro-interactions, View Transitions, reference → motion spec
+- `site/` — a static, dependency-free library site: category tabs, sub-collections, tool filter,
+  full-text search in both languages, EN/KA interface and prompt switch, favourites, deep links
+  (`#UI-01`), and a variable form that fills every `{{variable}}` before you copy.
+- `scripts/build_site.py` — builds `site/data.json` from `data/prompts.csv`.
+- `library/agents/video-editing.md` (VE-01…05) — agent briefs for editing a real timeline over
+  MCP, written against [BananaV](https://github.com/acasoq-web/BananaV)'s documented tools: rough cut,
+  titles from a script, one look across every shot, vertical re-cut for social, pre-render audit.
+  BananaV added to `sources.yml`.
+- `.github/workflows/pages.yml` — rebuilds and deploys the site to GitHub Pages on every push to `main`.
+
+**Notes**
+- Inspired by the structure of UI prompt galleries (categories, copy button, previews). No
+  prompt text was taken from any of them.
+- Only the new web entries carry Georgian titles so far; the rest of the site shows the English
+  title in Georgian mode until those headings get a `/ ქართული` half.
+
+---
+
 ## [0.2.0] — 2026-09-13
 
 Integrated two new sources: [affaan-m/ECC](https://github.com/affaan-m/ECC) (the agent harness

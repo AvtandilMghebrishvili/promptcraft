@@ -36,7 +36,8 @@ half is adapted, not translated (Problem 2).
 | Part | What it is |
 |---|---|
 | [`SKILL.md`](SKILL.md) | The skill. Drop it into Claude, Claude Code, Cursor or any agent that reads skills. It detects your target tool, extracts intent across 9 dimensions, picks a framework, and returns one production-ready prompt. Bilingual: it will write the prompt in English or Georgian. |
-| [`library/`](library/) | **240 curated prompts** across text, image, video, code, audio and agents. Every entry is EN + KA. |
+| [`library/`](library/) | **308 curated prompts** across web & UI, text, image, video, code, audio and agents. Every entry is EN + KA. |
+| [`site/`](site/) | The library as a searchable website: categories, tool filter, EN/KA switch, one-click copy and a form that fills the `{{variables}}` for you. Deployed to GitHub Pages. |
 | [`references/`](references/) | Frameworks, tool-specific syntax routing, anti-patterns, quality checklist, the agent harness layer, and the Georgian localisation style guide. |
 | [`harness/`](harness/) | Drop-in standing-rules templates for `CLAUDE.md` / `AGENTS.md` / `.cursorrules`, EN and KA. The lines you should stop retyping into every prompt. |
 | [`library/GALLERY.md`](library/GALLERY.md) | Every entry that has a sample image, in one contact sheet. |
@@ -57,6 +58,8 @@ Then ask: *"Use promptcraft — I need a prompt for Midjourney for a Tbilisi win
 
 ### Use the library
 
+**Online:** [avtandilmghebrishvili.github.io/promptcraft](https://avtandilmghebrishvili.github.io/promptcraft/) — search, filter by tool, fill the variables, copy.
+
 Browse [`library/`](library/), copy a prompt, replace the `{{variables}}`. Each entry tells you which tools it targets.
 
 ```
@@ -65,6 +68,7 @@ library/
 ├── image/     midjourney · gpt-image · nano banana · flux & SD · brand & product · reverse prompting
 ├── video/     sora & veo · seedance · runway & kling · shot language
 ├── code/      agentic coding · workflow loop · debugging · review & architecture
+├── web/       sections · landing pages · backgrounds & motion
 ├── audio/     voice & music
 └── agents/    automation & multi-step agents
 ```

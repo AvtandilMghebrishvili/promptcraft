@@ -182,7 +182,7 @@ The most common, in order:
 
 ## Library
 
-`library/` holds 240 ready prompts, every one in English and Georgian, organised by
+`library/` holds 308 ready prompts, every one in English and Georgian, organised by
 `text/`, `image/`, `video/`, `code/`, `audio/`, `agents/`. When the user's request closely matches
 an existing entry, adapt that entry rather than writing from scratch — and say which one you used.
 
