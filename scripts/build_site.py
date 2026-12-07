@@ -56,6 +56,7 @@ COLLECTIONS = {
     "research": ("Research", "კვლევა"),
     "everyday": ("Everyday", "ყოველდღიური"),
     "automation": ("Automation", "ავტომატიზაცია"),
+    "video-editing": ("Video editing agents", "ვიდეოს მონტაჟის აგენტები"),
     "voice-music": ("Voice & music", "ხმა და მუსიკა"),
 }
 

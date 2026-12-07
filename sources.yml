@@ -8,6 +8,17 @@ review_cadence: monthly
 last_reviewed: 2026-09-13
 
 sources:
+  - repo: acasoq-web/BananaV
+    url: https://github.com/acasoq-web/BananaV
+    category: agent-tools
+    license: GPL-3.0-or-later (code); nothing copied — only its documented tool names are referenced
+    took: >
+      An open-source video editor with an MCP server and a command line. Its documented tools
+      (project_info, list_events, preview_frame, render, patch_project…) shape the briefs in
+      library/agents/video-editing.md: read before you change, check by looking at frames,
+      plan for the live-mode permission pause.
+    watch: docs/agents.md, CHANGELOG.md
+
   - repo: nidhinjs/prompt-master
     url: https://github.com/nidhinjs/prompt-master
     category: skill-architecture

@@ -27,6 +27,7 @@ contains — and then wrote our own content from scratch, in two languages.
 | [willwulfken/MidJourney-Styles-and-Keywords-Reference](https://github.com/willwulfken/MidJourney-Styles-and-Keywords-Reference) | That descriptor order changes the result, and how large a style vocabulary really is. |
 | [affaan-m/ECC](https://github.com/affaan-m/ECC) | The harness layer — rules, skills, agents, hooks — and running the engineering loop as separate prompts so no single context carries every perspective at once. |
 | [meigen.ai](https://www.meigen.ai/) | Coverage gaps: Nano Banana, Seedance, and reverse prompting as a technique in its own right. |
+| [acasoq-web/BananaV](https://github.com/acasoq-web/BananaV) | An open-source video editor (GPL-3.0) with an MCP server. Its documented agent tools are what the video-editing briefs are written against; no code or text was copied. |
 
 ---
 

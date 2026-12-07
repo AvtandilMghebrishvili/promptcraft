@@ -36,7 +36,7 @@ half is adapted, not translated (Problem 2).
 | Part | What it is |
 |---|---|
 | [`SKILL.md`](SKILL.md) | The skill. Drop it into Claude, Claude Code, Cursor or any agent that reads skills. It detects your target tool, extracts intent across 9 dimensions, picks a framework, and returns one production-ready prompt. Bilingual: it will write the prompt in English or Georgian. |
-| [`library/`](library/) | **303 curated prompts** across web & UI, text, image, video, code, audio and agents. Every entry is EN + KA. |
+| [`library/`](library/) | **308 curated prompts** across web & UI, text, image, video, code, audio and agents. Every entry is EN + KA. |
 | [`site/`](site/) | The library as a searchable website: categories, tool filter, EN/KA switch, one-click copy and a form that fills the `{{variables}}` for you. Deployed to GitHub Pages. |
 | [`references/`](references/) | Frameworks, tool-specific syntax routing, anti-patterns, quality checklist, the agent harness layer, and the Georgian localisation style guide. |
 | [`harness/`](harness/) | Drop-in standing-rules templates for `CLAUDE.md` / `AGENTS.md` / `.cursorrules`, EN and KA. The lines you should stop retyping into every prompt. |

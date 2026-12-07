@@ -11,7 +11,7 @@ languages, and recorded here.
 
 ## [Unreleased] — 2026-12-06
 
-**279 → 303 prompts**, and the library becomes a website.
+**279 → 308 prompts**, and the library becomes a website.
 
 **Added**
 - `library/web/` — a new Web & UI category for v0, Lovable, Bolt and Cursor, written from scratch:
@@ -25,6 +25,10 @@ languages, and recorded here.
   full-text search in both languages, EN/KA interface and prompt switch, favourites, deep links
   (`#UI-01`), and a variable form that fills every `{{variable}}` before you copy.
 - `scripts/build_site.py` — builds `site/data.json` from `data/prompts.csv`.
+- `library/agents/video-editing.md` (VE-01…05) — agent briefs for editing a real timeline over
+  MCP, written against [BananaV](https://github.com/acasoq-web/BananaV)'s documented tools: rough cut,
+  titles from a script, one look across every shot, vertical re-cut for social, pre-render audit.
+  BananaV added to `sources.yml`.
 - `.github/workflows/pages.yml` — rebuilds and deploys the site to GitHub Pages on every push to `main`.
 
 **Notes**

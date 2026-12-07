@@ -34,6 +34,7 @@ see [`../references/georgian-style-guide.md`](../references/georgian-style-guide
 | **web/** | [`sections.md`](web/sections.md) | One page section per prompt: hero, features, pricing, FAQ, nav, footer |
 | | [`landing-pages.md`](web/landing-pages.md) | Whole-page briefs: SaaS, restaurant, real estate, portfolio, event, audit |
 | | [`backgrounds-motion.md`](web/backgrounds-motion.md) | Animated backgrounds, carousels, scroll, micro-interactions, motion specs |
+| | [`video-editing.md`](agents/video-editing.md) | Agents that edit a real timeline over MCP (BananaV): rough cut, titles, grade, vertical re-cut, pre-render audit |
 | **audio/** | [`voice-music.md`](audio/voice-music.md) | TTS, narration, music beds, podcast production |
 | **agents/** | [`automation.md`](agents/automation.md) | n8n, Zapier, Make, extraction contracts, orchestrators |
 
@@ -62,7 +63,7 @@ see [`../references/georgian-style-guide.md`](../references/georgian-style-guide
 `SV` sora/veo · `SD` seedance · `RK` runway/kling · `SL` shot language ·
 `AC` agentic coding · `WL` workflow loop · `DB` debugging · `RA` review & architecture ·
 `UI` web sections · `LP` landing pages · `BG` backgrounds & motion ·
-`AU` audio · `AG` agents & automation
+`AU` audio · `AG` agents & automation · `VE` video editing agents
 
 ## A note on two entry shapes
 
