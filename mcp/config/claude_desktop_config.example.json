@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "promptcraft": {
+      "command": "C:\\Path\\To\\python.exe",
+      "args": [
+        "C:\\Users\\User\\Downloads\\PROMT CRAFter\\06_PROMPTCRAFT_MCP\\server\\promptcraft_mcp.py",
+        "--db",
+        "C:\\Users\\User\\Downloads\\PROMT CRAFter\\06_PROMPTCRAFT_MCP\\data\\promptcraft.db"
+      ]
+    }
+  }
+}
