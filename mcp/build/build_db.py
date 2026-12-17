@@ -3,7 +3,7 @@
 
   python build_db.py build --site <local-all or promptcraft dir> --skills <skills dir> --seedance <awesome-seedance-prompts clone>
                            --nbdb <NanoBanana-Prompt-DB dir> --out promptcraft.db [--mine old.db]
-  python build_db.py ingest promptcraft.db FILE --domain image --source mydb --license "CC BY 4.0"
+  python build_db.py ingest promptcraft.db FILE --domain image --source mydb --license "CC BY 4.0" [--replace-source]
         FILE may be .json, .jsonl or a .js file of the form `window.X = {...};`
 """
 import argparse, json, os, re, sqlite3, statistics, sys, time, zlib
@@ -69,7 +69,7 @@ def finish(con):
 
 FIELDS = dict(
     id=["id", "uid", "key"], title=["title", "t", "name", "n"], body=["prompt", "p", "prompt_original", "content", "text", "body", "prompt_en"],
-    summary=["summary", "d", "description", "note", "desc"], category=["category", "cat", "c", "group"], author=["author", "au", "credit", "by"],
+    summary=["summary", "d", "description", "note", "desc", "task"], category=["category", "cat", "c", "group"], author=["author", "au", "credit", "by", "repository"],
     url=["url", "source_url", "link", "sourceLink", "src_url"], license=["license", "lic"], tags=["tags", "labels", "keywords"],
     thumb=["thumb", "th", "image", "img", "images", "thumbnail", "cover"], video=["video", "videoUrl", "vid", "mp4"])
 
@@ -102,27 +102,46 @@ def load_any(path):
     return data
 
 
-def ingest(db, path, domain, source, license_, prefix, quality):
+def ingest(db, path, domain, source, license_, prefix, quality, replace_source=False):
     rows = load_any(path)
     con = sqlite3.connect(db)
+    if replace_source:  # drop what an earlier ingest of this source put in
+        from store import FTS_BODY_CHARS, unz
+        old = con.execute("select rowid, title, title_ka, summary, tags, category, category_label, body_z from items where source=?", (source,)).fetchall()
+        for rid_, t, tk, sm, tg, c, cl, bz in old:
+            con.execute("insert into fts(fts, rowid, title, summary, tags, category, body) values('delete',?,?,?,?,?,?)",
+                        (rid_, (t or "") + " " + (tk or ""), sm or "", tg or "", " ".join(x for x in (c or "", cl or "") if x), unz(bz)[:FTS_BODY_CHARS]))
+            con.execute("delete from items where rowid=?", (rid_,))
+        print("removed", len(old), "old rows of", source)
     n = 0
     for i, r in enumerate(rows):
         if not isinstance(r, dict):
             continue
-        body = pick(r, FIELDS["body"])
-        if not body:
-            continue
         rid = str(pick(r, FIELDS["id"]) or i)
-        tags = pick(r, FIELDS["tags"])
-        add_item(con, dict(
-            id=f"{prefix}{rid}", domain=domain, kind="prompt", category=str(pick(r, FIELDS["category"])), title=str(pick(r, FIELDS["title"]) or body[:80]),
-            summary=str(pick(r, FIELDS["summary"])), body=str(body), source=source, license=str(r.get("license") or r.get("lic") or r.get("rights") or license_),
-            author=str(pick(r, FIELDS["author"])), url=str(pick(r, FIELDS["url"])), tags=tags if isinstance(tags, list) else str(tags),
-            media={"thumb": str(pick(r, FIELDS["thumb"])), "video": str(pick(r, FIELDS["video"]))}, quality=quality), replace=True)
-        n += 1
+        bodies = [(f"{prefix}{rid}", "", pick(r, FIELDS["body"]))]
+        nested = r.get("prompts")
+        if isinstance(nested, list) and nested and isinstance(nested[0], dict):  # e.g. db_v4.js: prompts: [{name, text}]
+            bodies = [(f"{prefix}{rid}" + (f"-{k + 1}" if len(nested) > 1 else ""), str(x.get("name") or ""), x.get("text") or x.get("prompt") or "")
+                      for k, x in enumerate(nested)]
+        for iid, sub, body in bodies:
+            if body:
+                n += _ingest_one(con, r, iid, sub, str(body), domain, source, license_, quality)
     con.commit()
     finish(con)
     print("ingested", n, "rows from", path)
+
+
+def _ingest_one(con, r, iid, sub, body, domain, source, license_, quality):
+        tags = pick(r, FIELDS["tags"])
+        title = str(pick(r, FIELDS["title"]) or body[:80])
+        if sub and sub.lower() not in title.lower():
+            title = f"{title} · {sub}"
+        add_item(con, dict(
+            id=iid, domain=domain, kind="prompt", category=str(pick(r, FIELDS["category"])), title=title,
+            summary=str(pick(r, FIELDS["summary"])), body=str(body), source=source, license=str(r.get("license") or r.get("lic") or r.get("rights") or license_),
+            author=str(pick(r, FIELDS["author"])), url=str(pick(r, FIELDS["url"])), tags=tags if isinstance(tags, list) else str(tags),
+            media={"thumb": str(pick(r, FIELDS["thumb"])), "video": str(pick(r, FIELDS["video"]))}, quality=quality), replace=True)
+        return 1
 
 
 if __name__ == "__main__":
@@ -133,8 +152,9 @@ if __name__ == "__main__":
     g = sub.add_parser("ingest"); g.add_argument("db"); g.add_argument("file")
     g.add_argument("--domain", required=True); g.add_argument("--source", required=True)
     g.add_argument("--license", default=""); g.add_argument("--prefix", default=""); g.add_argument("--quality", type=float, default=0.55)
+    g.add_argument("--replace-source", action="store_true", help="first remove items an earlier ingest of --source added")
     a = ap.parse_args()
     if a.cmd == "build":
         build(a)
     else:
-        ingest(a.db, a.file, a.domain, a.source, a.license, a.prefix or (a.source.upper()[:6] + "-"), a.quality)
+        ingest(a.db, a.file, a.domain, a.source, a.license, a.prefix or (a.source.upper()[:6] + "-"), a.quality, a.replace_source)

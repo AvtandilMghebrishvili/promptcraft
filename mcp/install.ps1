@@ -41,7 +41,7 @@ if ($LASTEXITCODE) { throw "build failed" }
 # 4. Image prompts of the local image site (db_v4.js), if present
 $img = Join-Path $Root "01_IMAGE\GitHub-Prompt-DB\db_v4.js"
 if (Test-Path $img) {
-  & $py -I "$Target\build\build_db.py" ingest $db $img --domain image --source github-images --prefix "IMG-" --quality 0.6
+  & $py -I "$Target\build\build_db.py" ingest $db $img --domain image --source github-images --prefix "IMG-" --quality 0.6 --replace-source
 }
 
 # 5. Self-test
