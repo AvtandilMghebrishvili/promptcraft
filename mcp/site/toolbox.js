@@ -70,7 +70,7 @@
 .tb{display:grid;grid-template-columns:232px 1fr;gap:20px;align-items:start}
 @media(max-width:860px){.tb{grid-template-columns:1fr}}
 .tb-side{position:sticky;top:120px;max-height:calc(100vh - 140px);overflow:auto;padding-right:4px}
-@media(max-width:860px){.tb-side{position:static;max-height:none;display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}.tb-side .tb-cat{white-space:nowrap;flex:0 0 auto}.tb-side h4{display:none}}
+@media(max-width:860px){.tb-side{position:static;max-height:none;display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}.tb-side .tb-cat{white-space:nowrap;flex:0 0 auto;width:auto}.tb-side h4{display:none}}
 .tb-side h4{margin:14px 8px 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .tb-cat{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border:0;border-radius:10px;background:none;color:var(--text);cursor:pointer;font-size:14px;text-align:left}
 .tb-cat:hover{background:var(--bg-2)}
