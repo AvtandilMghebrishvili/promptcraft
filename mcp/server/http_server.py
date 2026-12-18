@@ -16,6 +16,8 @@ Safety defaults for a public server:
     that still has closed items unless --allow-closed is given.
   * Read-only: pc_save and pc_feedback are hidden unless --allow-writes.
   * A token is required (at least 24 characters) unless --no-auth, which is only for localhost tests.
+  * Per-person links: --keys-file FILE with lines "name token" (manage with manage_keys.py). The file is
+    re-read when it changes, so adding or switching off a person needs no restart. Logs show the name only.
   * Requests over 1 MB are refused; each client IP gets --rate requests per minute.
   * Run it behind an HTTPS proxy or tunnel (Caddy, Cloudflare Tunnel, nginx): it speaks plain HTTP.
 """
@@ -80,6 +82,43 @@ class HttpServerCore(core.Server):
         return res
 
 
+class Keys:
+    """Main token plus optional per-person tokens from a file ("name token" per line, # comments)."""
+    def __init__(self, token, path=None):
+        self.token, self.path, self.mtime, self.people, self.lock = token, path, None, {}, threading.Lock()
+
+    def _load(self):
+        if not self.path:
+            return
+        try:
+            m = os.stat(self.path).st_mtime
+        except OSError:
+            self.people = {}
+            return
+        if m == self.mtime:
+            return
+        people = {}
+        with open(self.path, encoding="utf-8") as f:
+            for line in f:
+                parts = line.split("#", 1)[0].split()
+                if len(parts) == 2 and len(parts[1]) >= 24:
+                    people[parts[1]] = parts[0]
+        self.people, self.mtime = people, m
+
+    def who(self, got):
+        """Name for a valid token, else None."""
+        if got is None:
+            return None
+        if self.token and hmac.compare_digest(got.encode(), self.token.encode()):
+            return "owner"
+        with self.lock:
+            self._load()
+            for tok, name in self.people.items():
+                if hmac.compare_digest(got.encode(), tok.encode()):
+                    return name
+        return None
+
+
 class Limiter:
     def __init__(self, per_min):
         self.per_min, self.hits, self.lock = per_min, {}, threading.Lock()
@@ -98,13 +137,16 @@ class Limiter:
             return True
 
 
-def make_handler(srv, token, origins, limiter, path="/mcp"):
+def make_handler(srv, keys, origins, limiter, path="/mcp"):
     class H(BaseHTTPRequestHandler):
         server_version = "PromptCraftMCP"
         sys_version = ""
 
         def log_message(self, fmt, *args):  # no tokens or bodies in logs
-            sys.stderr.write("%s %s %s\n" % (self.client_address[0], self.command, fmt % args if "%" in fmt else fmt))
+            p = self.path.split("?", 1)[0]
+            if p.startswith(path + "/"):
+                args = tuple(str(x).replace(p, path + "/<key>") for x in args)
+            sys.stderr.write("%s %s %s %s\n" % (self.client_address[0], getattr(self, "who", "-"), self.command, fmt % args if "%" in fmt else fmt))
 
         def _ip(self):
             return (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
@@ -124,7 +166,8 @@ def make_handler(srv, token, origins, limiter, path="/mcp"):
 
         def _authed(self):
             p = self.path.split("?", 1)[0].rstrip("/")
-            if token is None:
+            if keys is None:
+                self.who = "local"
                 return p == path
             got = None
             if p == path:
@@ -132,7 +175,8 @@ def make_handler(srv, token, origins, limiter, path="/mcp"):
                 got = h[7:].strip() if h.lower().startswith("bearer ") else None
             elif p.startswith(path + "/"):
                 got = p[len(path) + 1:]
-            return got is not None and hmac.compare_digest(got.encode(), token.encode())
+            self.who = keys.who(got) or "-"
+            return self.who != "-"
 
         def _origin_ok(self):
             o = self.headers.get("Origin")
@@ -191,6 +235,7 @@ def main():
     ap.add_argument("--host", default=os.environ.get("HOST", "127.0.0.1"))
     ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8080")))
     ap.add_argument("--token", default=os.environ.get("PROMPTCRAFT_TOKEN"))
+    ap.add_argument("--keys-file", default=os.environ.get("PROMPTCRAFT_KEYS_FILE"), help="per-person tokens, lines 'name token'")
     ap.add_argument("--no-auth", action="store_true", help="no token (only for tests on 127.0.0.1)")
     ap.add_argument("--allow-writes", action="store_true", help="expose pc_save and pc_feedback")
     ap.add_argument("--allow-closed", action="store_true", help="serve a db that still has closed-licence items")
@@ -212,17 +257,17 @@ def main():
     if a.no_auth:
         if a.host not in ("127.0.0.1", "localhost", "::1"):
             sys.exit("--no-auth is only allowed on 127.0.0.1")
-        token = None
+        keys = None
     else:
         if not a.token or len(a.token) < 24:
             sys.exit("set a token of 24+ characters: --token or env PROMPTCRAFT_TOKEN "
                      "(e.g. python -c \"import secrets;print(secrets.token_urlsafe(32))\")")
-        token = a.token
+        keys = Keys(a.token, a.keys_file)
     srv = HttpServerCore(db, allow_writes=a.allow_writes, site_url=a.site_url)
     origins = {o.strip() for o in a.origins.split(",") if o.strip()}
-    httpd = ThreadingHTTPServer((a.host, a.port), make_handler(srv, token, origins, Limiter(a.rate)))
+    httpd = ThreadingHTTPServer((a.host, a.port), make_handler(srv, keys, origins, Limiter(a.rate)))
     print(f"promptcraft MCP {core.VERSION} (HTTP) on http://{a.host}:{a.port}/mcp  db={db}  "
-          f"auth={'token' if token else 'none'}  writes={'on' if a.allow_writes else 'off'}", file=sys.stderr)
+          f"auth={('token' + (' + keys file' if a.keys_file else '')) if keys else 'none'}  writes={'on' if a.allow_writes else 'off'}", file=sys.stderr)
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

@@ -37,7 +37,11 @@ def main():
     db = sys.argv[1]
     port = free_port()
     base = f"http://127.0.0.1:{port}"
-    p = subprocess.Popen([sys.executable, SERVER, "--db", db, "--port", str(port), "--token", TOKEN, "--rate", "1000"],
+    import tempfile
+    kf = os.path.join(tempfile.mkdtemp(), "keys.txt")
+    MK = os.path.join(HERE, "..", "server", "manage_keys.py")
+    nino = subprocess.run([sys.executable, MK, kf, "add", "nino", "--base", base], capture_output=True, text=True).stdout.strip()
+    p = subprocess.Popen([sys.executable, SERVER, "--db", db, "--port", str(port), "--token", TOKEN, "--rate", "1000", "--keys-file", kf],
                          stderr=subprocess.PIPE)
     try:
         for _ in range(100):
@@ -86,6 +90,18 @@ def main():
         check("no closed items served", all(x.get("rights", "open") == "open" for x in rows))
         code, r, _ = post(base + "/mcp", [{"jsonrpc": "2.0", "id": 9, "method": "ping"}, {"jsonrpc": "2.0", "id": 10, "method": "ping"}], auth)
         check("batch", code == 200 and isinstance(r, list) and len(r) == 2)
+        code, r, _ = post(nino, init)
+        check("per-person link works", code == 200 and "result" in r)
+        subprocess.run([sys.executable, MK, kf, "off", "nino"], capture_output=True)
+        time.sleep(1.1)
+        code, r, _ = post(nino, init)
+        check("switched-off person refused (no restart)", code == 404)
+        subprocess.run([sys.executable, MK, kf, "on", "nino"], capture_output=True)
+        time.sleep(1.1)
+        code, r, _ = post(nino, init)
+        check("switched back on", code == 200)
+        lst = subprocess.run([sys.executable, MK, kf, "list"], capture_output=True, text=True).stdout
+        check("list hides tokens", "nino" in lst and nino.rsplit("/", 1)[1] not in lst)
         req = urllib.request.Request(base + "/mcp", headers=auth)
         try:
             urllib.request.urlopen(req, timeout=5); code = 200

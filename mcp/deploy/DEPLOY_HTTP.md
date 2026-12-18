@@ -55,9 +55,18 @@ The MCP URL is `https://<your-host>/mcp`.
 - **Codex, Cursor, VS Code, other clients with header support**: URL `https://<your-host>/mcp`
   and header `Authorization: Bearer <token>`.
 
+## Per-person links
+
+    python server/manage_keys.py /etc/promptcraft.keys add nino --base https://<your-host>   # prints nino's link
+    python server/manage_keys.py /etc/promptcraft.keys off nino    # switch off (line kept, commented)
+    python server/manage_keys.py /etc/promptcraft.keys list
+
+Start the server with `--keys-file /etc/promptcraft.keys` (or env PROMPTCRAFT_KEYS_FILE). The file is
+re-read when it changes: no restart. Logs show the person's name, never the token.
+
 ## Tests
 
-    python tests/test_http.py data/public.db     # 20 checks: auth, origin, notifications, tools, search/fetch, batch
+    python tests/test_http.py data/public.db     # 24 checks: auth, origin, notifications, tools, search/fetch, batch
     PROMPTCRAFT_FULL_DB=data/promptcraft.db python tests/test_http.py data/public.db   # + refuses a closed db
 
 ## Not included yet
