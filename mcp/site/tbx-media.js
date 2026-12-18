@@ -59,7 +59,7 @@
     const fmt = fmtObj(m, f), target = new m.BufferTarget(), output = new m.Output({ format: fmt, target });
     const codec = await m.getFirstEncodableAudioCodec(fmt.getSupportedAudioCodecs(), { numberOfChannels: buf.numberOfChannels, sampleRate: buf.sampleRate });
     if (!codec) throw new Error(tr('ეს ბრაუზერი ამ ფორმატს ვერ ქმნის. სცადე WAV ან MP3.', 'This browser cannot encode this format. Try WAV or MP3.'));
-    const src = new m.AudioBufferSource({ codec, bitrate: kbps * 1000 }); output.addAudioTrack(src); await output.start(); await src.add(buf); src.close(); await output.finalize();
+    const src = new m.AudioBufferSource({ codec, bitrate: Math.min(kbps, codec === 'aac' ? 192 : 320) * 1000 }); output.addAudioTrack(src); await output.start(); await src.add(buf); src.close(); await output.finalize();
     return new Blob([target.buffer], { type: FMT[f][1] });
   }
   function wav(buf) {
@@ -126,7 +126,7 @@
         q('.fi').onchange = async e => { const f = e.target.files[0]; if (!f) return; name = f.name; U.prog(out, tr('ფაილის წაკითხვა…', 'Reading file…'), 0.3); buf = await decode(f); out.innerHTML = ''; q('.wv').innerHTML = ''; ws = waveSel(q('.wv'), buf, (a, b) => { if (lock) return; q('.ta').value = a.toFixed(1); q('.tb2').value = b.toFixed(1); q('.inf').textContent = `${tfmt(b - a)} / ${tfmt(buf.duration)}`; }); el.querySelectorAll('button').forEach(b => (b.disabled = false)); };
         ['.ta', '.tb2'].forEach(s => q(s).addEventListener('change', () => { if (!ws) return; lock = true; ws.set(+q('.ta').value, +q('.tb2').value); lock = false; q('.inf').textContent = `${tfmt(+q('.tb2').value - +q('.ta').value)} / ${tfmt(buf.duration)}`; }));
         q('.pl').onclick = () => ws && ws.play(); q('.st').onclick = () => ws && ws.stop();
-        q('.go').onclick = async () => { let { a, b } = ws.get(); const fm = q('.fm').value; if (fm === 'm4r' && b - a > 40) b = a + 40; const part = fades(slice(buf, a, b), +q('.fi1').value, +q('.fo').value); U.prog(out, tr('შენახვა…', 'Saving…'), 0.5); const bl = await encodeAudio(part, fm, fm === 'm4r' ? 256 : 192); out.innerHTML = ''; out.append(mediaOut(bl, `${base(name)}-${fm === 'm4r' ? 'ringtone' : 'cut'}.${fm}`, tfmt(b - a))); };
+        q('.go').onclick = async () => { try { let { a, b } = ws.get(); const fm = q('.fm').value; if (fm === 'm4r' && b - a > 40) b = a + 40; const part = fades(slice(buf, a, b), +q('.fi1').value, +q('.fo').value); U.prog(out, tr('შენახვა…', 'Saving…'), 0.5); const bl = await encodeAudio(part, fm, 192); out.innerHTML = ''; out.append(mediaOut(bl, `${base(name)}-${fm === 'm4r' ? 'ringtone' : 'cut'}.${fm}`, tfmt(b - a))); } catch (e) { out.innerHTML = ''; out.append(U.el('div', { class: 'tb-err' }, U.esc(e.message || String(e)))); } };
         return () => ws && ws.stop();
       } },
     { id: 'audio-volume', i: '🔊', n: ['ხმის სიმაღლე და ნორმალიზაცია', 'Volume boost & normalise'], k: 'volume booster louder quieter normalize audio gain db loudness xmis simagle', d: ['ხმის გაძლიერება ან დაწევა dB-ით, ან ავტომატური ნორმალიზაცია: ჩუმი ჩანაწერი ხმამაღალი ხდება დამახინჯების (clipping) გარეშე.', 'Boost or lower volume in dB, or auto-normalise: a quiet recording becomes loud without clipping.'], live: false, btn: ['დამუშავება', 'Process'],
@@ -328,6 +328,8 @@
         return mediaOut(new Blob([target.buffer], { type: 'video/mp4' }), 'slideshow.mp4', `${W}×${H} · ${tfmt(total)}`);
       } },
   ]);
+
+  window.addEventListener('unhandledrejection', e => { const o = document.querySelector('.tb-out'); if (o && o.querySelector('.tb-prog')) { o.innerHTML = ''; o.append(U.el('div', { class: 'tb-err' }, U.esc((e.reason && e.reason.message) || String(e.reason)))); } });
 
   /* shared recorder for screen + webcam */
   function recorder(el, U, out, kind) {
