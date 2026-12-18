@@ -265,6 +265,10 @@ def score_row(r):
     score = 1 + 9 * clamp((raw - lo) / (hi - lo))
     if closed_ref:
         score = max(3.0, min(5.0, score - 1.0))  # we can't judge text we don't hold
+    core = re.sub(r"^---\n.*?\n---\n", "", body, flags=re.S)
+    alias = dom == "skill" and len(core.split()) < 30 and re.search(r"skill|/\w+|command", core, re.I)
+    if alias:  # a pointer to another skill: useful in its repo, thin on its own
+        score = max(score, 3.0)
     labels = [f"has:{h}" for h in hit] + [f"miss:{m}" for m in miss]
     if med >= 1:
         labels.append("media:full")
@@ -278,6 +282,8 @@ def score_row(r):
         labels.append("buzzwords")
     if r["source"] in TEMPLATE_SOURCES:
         labels.append("template")
+    if alias:
+        labels.append("alias")
     why = []
     if hit:
         why.append("+ " + ", ".join(KA.get(h, h) for h in hit[:6]))
@@ -418,7 +424,7 @@ def main():
     dups = {} if a.nodup else find_dups(dupin, a.thr)
     print(f"duplicates {len(dups)} in {time.time()-t0:.0f}s", file=sys.stderr)
     now = time.strftime("%Y-%m-%d")
-    con.execute("delete from scores")
+    con.execute("delete from scores where id in (select id from items)")  # rows of removed duplicates stay (site hides them)
     con.executemany("insert into scores values(?,?,?,?,?,?,?,?,?)",
                     [(i, v[0], tier(v[0]), json.dumps(v[1]), " ".join(v[2]), v[3], (dups.get(i) or (None, None))[0], (dups.get(i) or (None, None))[1], now)
                      for i, v in res.items()])
