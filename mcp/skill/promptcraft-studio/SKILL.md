@@ -21,6 +21,7 @@ Reply in the user's language (Georgian if they write Georgian). Final prompts ar
 | `pc_find_skills` | Find SKILL.md files, subagents and commands for a workflow (ranked by stars) |
 | `pc_domain_guide` | The structure of one domain (no examples) |
 | `pc_save` / `pc_feedback` | Save the final prompt to "My prompts" / rate items 1-5 so ranking learns the user's taste |
+| `pc_tools` / `pc_tool_run` | ~200 PromptCraft utility tools: Georgian text (Latin-typed → Georgian, number in words, Mtavruli), VAT 18%, salary gross/net, loans, IBAN, Georgian holidays, unit converters, JSON/CSV/SQL, hashes, passwords, colours. ~95 run here; the rest return a local site link |
 
 Domains: image, video, web, app, game, engineering, model3d, animation, explainer, skill, agents, code, text, audio.
 

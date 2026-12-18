@@ -10,8 +10,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from engine import Engine  # noqa: E402
 from domains import DOMAINS  # noqa: E402
+import toolbox  # noqa: E402
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"]
 DOMAIN_ENUM = list(DOMAINS)
 
@@ -66,6 +67,17 @@ TOOLS = [
          description="Rate an item 1-5 after using it. Ratings above 3 push it up in later searches and blueprints, below 3 push it down. This is how the base learns the user's taste.",
          inputSchema=S({"id": STR("Item id."), "rating": INT("1-5.", 1, 5), "note": STR("What was good or bad.")}, ["id", "rating"]),
          annotations={"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False}),
+    dict(name="pc_tools", title="Find a PromptCraft tool",
+         description="Searches the ~200 PromptCraft browser tools (text, Georgian language, calculators, Georgian finance and tax, health, dates and Georgian holidays, unit converters, data JSON/CSV/YAML, developer, security, design and colour, social media, QR/barcode, misc). Query in English or Georgian (Latin transliteration works). Each result says whether it runs here (pc_tool_run, with its args) or only in the local site (link).",
+         inputSchema=S({"query": STR("What the tool should do, e.g. 'vat', 'salary net', 'number to words', 'qr wifi', 'json to csv'. Empty lists everything."),
+                        "category": STR("Optional category id: studio, text, georgian, calc, finance, health, date, convert, data, dev, security, design, social, qr, misc."),
+                        "limit": INT("Results (default 30).", 1, 250)}), annotations=RO),
+    dict(name="pc_tool_run", title="Run a PromptCraft tool",
+         description="Runs one PromptCraft tool by id with arguments (see 'args' in pc_tools) and returns the result as JSON/text. Pure tools run here (Georgian number-to-words, Latin-typed to Georgian, Mtavruli, VAT 18%, salary gross/net, loan schedule, deposit, IBAN check, Georgian holidays and Orthodox Easter, unit conversions, JSON/CSV/SQL, hashes, passwords, PII masking, colours...). Tools that need files, camera, canvas or audio return a link to open them in the local site.",
+         inputSchema={"type": "object", "properties": {"id": STR("Tool id from pc_tools, e.g. num-words-ka, vat, salary, lat-to-ka, unit-length."),
+                                                        "args": {"type": "object", "description": "Tool arguments, e.g. {\"number\": 1250.5, \"form\": \"gel\"}.", "additionalProperties": True}},
+                      "required": ["id"], "additionalProperties": False},
+         annotations={"readOnlyHint": True, "openWorldHint": False}),
 ]
 
 PROMPTS = [
@@ -97,6 +109,10 @@ class Server:
         return self._engine
 
     def call(self, name, a):
+        if name == "pc_tools":
+            return toolbox.list_tools(a.get("query", ""), a.get("category", ""), a.get("limit", 30))
+        if name == "pc_tool_run":
+            return toolbox.run_tool(a["id"], a.get("args") or {})
         e = self.engine
         if name == "pc_overview":
             return e.overview()
@@ -135,6 +151,7 @@ class Server:
                     "serverInfo": {"name": "promptcraft", "title": "PromptCraft", "version": VERSION},
                     "instructions": "PromptCraft prompt base (~77k prompts, skills, video tips, CAD, 3D). Start with pc_blueprint for a concrete task, "
                                     "pc_brainstorm for a vague idea, pc_analyze to score a draft. Search in English keywords. "
+                                    "For calculations, Georgian text/number/date tasks, finance (VAT, salary), conversions, JSON/CSV, passwords or colours use pc_tools then pc_tool_run. "
                                     "Items marked closed are reference only: never copy their text."}
         if method == "ping":
             return {}

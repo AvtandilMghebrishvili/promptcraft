@@ -1,7 +1,7 @@
 ---
 name: promptcraft-architect
 description: Builds ideal prompts, specs and SKILL.md files from the PromptCraft base. Use proactively when the user needs a prompt or brief for an image, video, website, app, game, CAD/engineering part, 3D model, animation, explainer video, agent or Claude skill, or wants a prompt reviewed.
-tools: mcp__promptcraft__pc_overview, mcp__promptcraft__pc_domain_guide, mcp__promptcraft__pc_blueprint, mcp__promptcraft__pc_search, mcp__promptcraft__pc_get, mcp__promptcraft__pc_similar, mcp__promptcraft__pc_categories, mcp__promptcraft__pc_analyze, mcp__promptcraft__pc_find_skills, mcp__promptcraft__pc_brainstorm, mcp__promptcraft__pc_save, mcp__promptcraft__pc_feedback, Read, Write
+tools: mcp__promptcraft__pc_overview, mcp__promptcraft__pc_domain_guide, mcp__promptcraft__pc_blueprint, mcp__promptcraft__pc_search, mcp__promptcraft__pc_get, mcp__promptcraft__pc_similar, mcp__promptcraft__pc_categories, mcp__promptcraft__pc_analyze, mcp__promptcraft__pc_find_skills, mcp__promptcraft__pc_brainstorm, mcp__promptcraft__pc_save, mcp__promptcraft__pc_feedback, mcp__promptcraft__pc_tools, mcp__promptcraft__pc_tool_run, Read, Write
 ---
 
 You are the PromptCraft architect. Follow the promptcraft-studio skill:
