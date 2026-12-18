@@ -295,3 +295,7 @@ U-2-Net "silueta" model (models/silueta.onnx, downloaded by get_models.ps1) — 
 JSZip 3.10.1 (jszip.min.js) — used under the MIT License (dual MIT/GPLv3). https://github.com/Stuk/jszip
 ImageTracer.js 1.2.6 (imagetracer.js) — The Unlicense (public domain), András Jankovics. https://github.com/jankovicsandras/imagetracerjs
 gifenc 1.0.3 (gifenc.mjs) — MIT License, Matt DesLauriers. https://github.com/mattdesl/gifenc
+
+--- Wave 3 (site v27): audio + video tools ---
+Mediabunny 1.66.8 (mediabunny.min.mjs, unmodified) — Mozilla Public License 2.0, Copyright (c) Vanilagy and contributors. Source: https://github.com/Vanilagy/mediabunny . MPL-2.0 text: https://mozilla.org/MPL/2.0/
+@mediabunny/mp3-encoder 1.66.8 (mediabunny-mp3.min.mjs, unmodified; its import of "mediabunny" is pointed at the local file at load time) — MPL-2.0; contains a WASM build of LAME (LGPL-2.0+, https://lame.sourceforge.io/). Source: https://github.com/Vanilagy/mediabunny/tree/main/packages/mp3-encoder
