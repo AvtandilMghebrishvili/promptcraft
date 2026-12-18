@@ -299,3 +299,7 @@ gifenc 1.0.3 (gifenc.mjs) — MIT License, Matt DesLauriers. https://github.com/
 --- Wave 3 (site v27): audio + video tools ---
 Mediabunny 1.66.8 (mediabunny.min.mjs, unmodified) — Mozilla Public License 2.0, Copyright (c) Vanilagy and contributors. Source: https://github.com/Vanilagy/mediabunny . MPL-2.0 text: https://mozilla.org/MPL/2.0/
 @mediabunny/mp3-encoder 1.66.8 (mediabunny-mp3.min.mjs, unmodified; its import of "mediabunny" is pointed at the local file at load time) — MPL-2.0; contains a WASM build of LAME (LGPL-2.0+, https://lame.sourceforge.io/). Source: https://github.com/Vanilagy/mediabunny/tree/main/packages/mp3-encoder
+
+--- Site v29: PDF security tools ---
+qpdf 11.x (qpdf/qpdf.wasm, WASM build) — Apache License 2.0, Copyright (c) Jay Berkenbilt and contributors. https://github.com/qpdf/qpdf
+@neslinesli93/qpdf-wasm 0.3.1 (qpdf/qpdf.js, Emscripten loader, unmodified) — ISC License. https://github.com/neslinesli93/qpdf-wasm

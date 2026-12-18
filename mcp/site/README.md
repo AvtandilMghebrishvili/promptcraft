@@ -20,3 +20,6 @@ Large runtime files are not committed; get them from npm at these versions and p
 
 ## v27 (wave 3: audio + video + recording)
 `tbx-media.js`: 12 audio tools (convert, video→MP3, trim/ringtone, volume/normalise, effects, join, voice recorder, analysis/waveform, BPM, noise, TTS, dictation) and 12 video tools (convert, compress, trim, GIF, mute, add music, frames, rotate/flip/crop, info, screen recorder, webcam recorder, slideshow). Uses Mediabunny 1.66.8 + @mediabunny/mp3-encoder (MPL-2.0, unmodified, not committed: `vendor/tbx/mediabunny.min.mjs`, `mediabunny-mp3.min.mjs` from npm `dist/bundles/*.min.mjs`). Apply with `python patch_v27.py SITE`.
+
+## v29 (PDF security)
+`tbx-pdfsec.js`: 4 PDF tools on QPDF compiled to WASM: password-protect (AES-256, optional print/copy/edit blocks with an owner password), remove a password (needs the password), repair/optimise (linearize, recompress), and check (structure + encryption). Uses `@neslinesli93/qpdf-wasm@0.3.1` (ISC; qpdf itself Apache-2.0), not committed: `dist/qpdf.js` and `dist/qpdf.wasm` -> `vendor/tbx/qpdf/`. Apply with `python patch_v29.py SITE [count]` (backup `_backup_v28/`). Total: 476 tools.
