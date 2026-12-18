@@ -1001,12 +1001,14 @@ def list_tools(query="", category="", limit=30):
     C = catalog()
     q = _fold(query or "").split()
     qka = _fold(kb_to_ka(query or "")).split()
+    # a Georgian query folds to "latin + georgian" words; match either form alone (e.g. იპოთეკა -> ipoteka)
+    qlat = re.sub(r"[^a-z0-9]+", " ", ka_to_lat((query or "").lower(), False)).split()
     out = []
     for t in C["tools"]:
         if category and t["cat"] != category:
             continue
         hay = _fold(" ".join([t["id"], t["name_ka"], t["name_en"], t.get("keywords", ""), t.get("desc_en", "")]))
-        if q and not (all(w in hay for w in q) or (qka and all(w in hay for w in qka))):
+        if q and not (all(w in hay for w in q) or (qlat and all(w in hay for w in qlat)) or (qka and all(w in hay for w in qka))):
             continue
         name = _fold(t["name_en"] + " " + t["name_ka"])
         score = (2 if q and all(w in name for w in q) else 1)

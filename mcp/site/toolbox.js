@@ -128,7 +128,8 @@
 .tb-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tb-drop{border:2px dashed var(--line-2);border-radius:12px;padding:20px;text-align:center;color:var(--muted);cursor:pointer;font-size:13px}
 .tb-drop.on{border-color:var(--accent);color:var(--accent)}
-.tb-out{min-width:0}
+.tb-out{min-width:0;overflow-x:auto}
+.tb-main,.tb-in,.tb-tool{min-width:0} /* v28: wide output must not stretch the tool past a phone screen */
 .tb-pre{white-space:pre-wrap;word-break:break-word;font:13px/1.55 var(--mono);background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:90px;max-height:560px;overflow:auto;margin:0}
 .tb-kv{width:100%;border-collapse:collapse;font-size:14px}
 .tb-kv td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
