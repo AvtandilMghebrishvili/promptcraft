@@ -165,7 +165,7 @@ class Server:
             return {"resources": []}
         if method == "tools/call":
             name, args = p.get("name"), p.get("arguments") or {}
-            if name not in {t["name"] for t in TOOLS}:
+            if name not in (getattr(self, "names", None) or {t["name"] for t in TOOLS}):
                 raise LookupError(f"Unknown tool: {name}")
             try:
                 res = self.call(name, args)

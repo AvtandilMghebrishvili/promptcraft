@@ -1,0 +1,19 @@
+# systemd unit for a Linux VPS: copy to /etc/systemd/system/, put the token in /etc/promptcraft.env
+# (PROMPTCRAFT_TOKEN=...), then: systemctl daemon-reload && systemctl enable --now promptcraft-mcp
+[Unit]
+Description=PromptCraft MCP (HTTP)
+After=network.target
+
+[Service]
+User=promptcraft
+WorkingDirectory=/opt/promptcraft/mcp
+EnvironmentFile=/etc/promptcraft.env
+ExecStart=/usr/bin/python3 server/http_server.py --db data/public.db --host 127.0.0.1 --port 8080
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadOnlyPaths=/opt/promptcraft
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
