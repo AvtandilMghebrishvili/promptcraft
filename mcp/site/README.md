@@ -13,3 +13,7 @@ Everything runs client-side; files never leave the browser.
 The MCP server reads `../server/toolbox_catalog.json` (exported from `TBX.catalog()` in the browser) and runs the pure tools in
 Python (`../server/toolbox.py`) via `pc_tools` / `pc_tool_run`.
 Design references: the jev.ge tool list (no licence, so no code was copied; every tool here is written from scratch).
+
+## v26 (wave 2: image + PDF tools)
+`tbx-image.js` (21 tools: resize, compress, convert, crop, rotate, filters, watermark, meme text, collage, SVG trace, AI background removal, upscale, EXIF, censor, frame, ICO, GIF, split, compare, OCR, signature) and `tbx-pdf.js` (14 tools). Apply with `python patch_v26.py SITE`.
+Large runtime files are not committed; get them from npm at these versions and place under `vendor/tbx/`: `pdfjs-dist@4.10.38` (legacy/build/pdf.min.mjs, pdf.worker.min.mjs -> pdfjs/), `tesseract.js@6.0.1` (dist/tesseract.min.js, worker.min.js -> tess/), `tesseract.js-core@6.0.0` (tesseract-core-lstm.wasm.js, tesseract-core-simd-lstm.wasm.js -> tess/core/), tessdata_fast kat/eng/rus gzipped -> tess/lang/, `onnxruntime-web@1.20.1` (ort.wasm.min.js, ort-wasm-simd-threaded.wasm/.mjs -> ort/). The AI model is fetched by `vendor/tbx/models/get_models.ps1` (sha256 checked).

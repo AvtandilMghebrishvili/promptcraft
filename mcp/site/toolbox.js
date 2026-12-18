@@ -32,8 +32,13 @@
   }
 
   /* ---------- lazy libraries ---------- */
-  const LIBS = { qr: 'vendor/tbx/qrcode.js', jsqr: 'vendor/tbx/jsQR.js', barcode: 'vendor/tbx/JsBarcode.min.js', yaml: 'vendor/tbx/js-yaml.min.js', marked: 'vendor/tbx/marked.umd.js' };
+  const LIBS = { qr: 'vendor/tbx/qrcode.js', jsqr: 'vendor/tbx/jsQR.js', barcode: 'vendor/tbx/JsBarcode.min.js', yaml: 'vendor/tbx/js-yaml.min.js', marked: 'vendor/tbx/marked.umd.js', pdflib: 'vendor/tbx/pdf-lib.min.js', jszip: 'vendor/tbx/jszip.min.js', tess: 'vendor/tbx/tess/tesseract.min.js', ort: 'vendor/tbx/ort/ort.wasm.min.js', tracer: 'vendor/tbx/imagetracer.js' };
   const loaded = {};
+  const abs = p => new URL(p, location.href).href;
+  /* ES modules are fetched and imported from a Blob, so they work even when the local server sends the wrong MIME type */
+  const mods = {};
+  async function modURL(p) { const r = await fetch(abs(p)); if (!r.ok) throw new Error('load ' + p + ' (' + r.status + ')'); return URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' })); }
+  function mod(p) { return (mods[p] = mods[p] || modURL(p).then(u => import(u))); }
   function lib(name) {
     if (loaded[name]) return loaded[name];
     return (loaded[name] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = LIBS[name] || name; s.onload = res; s.onerror = () => rej(new Error('load ' + name)); document.head.append(s); }));
@@ -41,7 +46,10 @@
 
   /* ---------- small utils given to tools ---------- */
   const U = {
-    esc, tr, L, kbToKa, kaToKb, kaToLat, KA, lib,
+    esc, tr, L, kbToKa, kaToKb, kaToLat, KA, lib, mod, modURL, abs,
+    size(b) { return b < 1024 ? b + ' B' : b < 1048576 ? U.fmt(b / 1024, 1) + ' KB' : U.fmt(b / 1048576, 2) + ' MB'; },
+    async zip(files, name = 'promptcraft.zip') { await lib('jszip'); const z = new window.JSZip(); const used = {}; for (const f of files) { let n = f.name; if (used[n]) { n = n.replace(/(\.[^.]+)?$/, `-${++used[f.name]}$1`); } else used[n] = 1; z.file(n, f.blob || f.data); } U.dl(name, await z.generateAsync({ type: 'blob' })); },
+    prog(el, text, frac) { el.innerHTML = `<div class="tb-prog"><div class="tb-prog-t">${esc(text)}</div><div class="tb-prog-b"><span style="width:${Math.round((frac ?? 0) * 100)}%"></span></div></div>`; },
     fmt(n, d = 2) { if (n === null || n === undefined || !isFinite(n)) return '—'; const r = Math.round(n * 10 ** d) / 10 ** d; return r.toLocaleString(L() === 'ka' ? 'ka-GE' : 'en-US', { maximumFractionDigits: d }); },
     money(n, cur = '₾') { return U.fmt(n, 2) + ' ' + cur; },
     lines: s => String(s ?? '').split(/\r?\n/),
@@ -107,7 +115,7 @@
 .tb-body{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:18px}
 .tb-body.wide{grid-template-columns:1fr}
 @media(max-width:860px){.tb-body{grid-template-columns:1fr}}
-@media(max-width:640px){.tb-head h2{font-size:17px}.tb-tool{padding:14px}.tb-tool-h h2{font-size:18px}.tb-tool-h .i{width:40px;height:40px;font-size:20px}.tb-grid{grid-template-columns:1fr}.tb-row2{grid-template-columns:1fr}}
+@media(max-width:640px){.tb-head h2{font-size:17px}.tb-tool{padding:14px}.tb-tool-h h2{font-size:18px}.tb-tool-h .i{width:40px;height:40px;font-size:20px}.tb-grid{grid-template-columns:1fr}.tb-row2{grid-template-columns:1fr}.tb-top{flex-wrap:wrap}.tb-search{flex:1 1 100%}.tb-count{display:none}.tb-search input{font-size:14px}}
 .tb-f{display:flex;flex-direction:column;gap:5px;margin:0 0 12px;font-size:12.5px;color:var(--muted)}
 .tb-f input[type=text],.tb-f input[type=number],.tb-f input[type=password],.tb-f input[type=date],.tb-f input[type=time],.tb-f input[type=datetime-local],.tb-f select,.tb-f textarea{width:100%;box-sizing:border-box;padding:9px 11px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:14px var(--sans)}
 .tb-f textarea{min-height:130px;resize:vertical;font:13px/1.5 var(--mono)}
@@ -149,6 +157,14 @@
 .tb-pal div em{display:block;padding:5px 7px;font-style:normal;color:var(--text);background:var(--bg-2)}
 .tb-imgout{max-width:100%;border-radius:12px;background:repeating-conic-gradient(#222 0 25%,#2b2b31 0 50%) 0 0/18px 18px;display:block}
 .tb-empty{color:var(--muted);padding:40px 0;text-align:center}
+.tb-prog{padding:14px;border:1px solid var(--line);border-radius:12px}.tb-prog-t{font-size:13px;color:var(--muted);margin-bottom:8px}.tb-prog-b{height:6px;background:var(--bg-2);border-radius:3px;overflow:hidden}.tb-prog-b span{display:block;height:100%;background:var(--accent);transition:width .2s}
+.tb-ires{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.tb-ires>div{border:1px solid var(--line);border-radius:12px;padding:8px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:6px;min-width:0}.tb-ires img{width:100%;height:130px;object-fit:contain;border-radius:8px;background:repeating-conic-gradient(#222 0 25%,#2b2b31 0 50%) 0 0/14px 14px}.tb-in input[type=file]{width:100%;box-sizing:border-box;padding:12px;border:2px dashed var(--line-2);border-radius:12px;color:var(--muted);font-size:13px;background:none;cursor:pointer}.tb-in input[type=file]:hover{border-color:var(--accent)}.tb-in input[type=file]::file-selector-button{margin-right:12px;height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink,#0d0d10);font-weight:600;cursor:pointer}
+.tb-ires.one{grid-template-columns:1fr}.tb-ires.one img{height:auto;max-height:62vh}.tb-ires.one button{align-self:flex-start}
+.tb-ires b{color:var(--text);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tb-ires .ok{color:var(--accent)}
+.tb-stage{position:relative;display:inline-block;max-width:100%;user-select:none;touch-action:none}.tb-stage img,.tb-stage canvas{display:block;max-width:100%;max-height:70vh;border-radius:10px}.tb-sel{position:absolute;border:2px solid var(--accent);box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:move}.tb-sel i{position:absolute;width:14px;height:14px;background:var(--accent);border-radius:3px;right:-8px;bottom:-8px;cursor:nwse-resize}
+.tb-cmp{position:relative;overflow:hidden;border-radius:12px;max-width:100%;touch-action:none;cursor:ew-resize}.tb-cmp img{display:block;max-width:100%}.tb-cmp .top{position:absolute;inset:0;overflow:hidden}.tb-cmp .top img{max-width:none}.tb-cmp .bar{position:absolute;top:0;bottom:0;width:3px;background:var(--accent);margin-left:-1px}
+.tb-list{display:grid;gap:6px}.tb-list>div{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px}.tb-list>div span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.tb-thumbs>div{border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;font-size:12px;color:var(--muted);cursor:grab;background:var(--bg-2)}.tb-thumbs>div.del{opacity:.3}.tb-thumbs canvas{max-width:100%;height:auto;border-radius:6px;background:#fff;transition:transform .2s}.tb-thumbs .tb-chip{padding:3px 8px;font-size:11px}
 .tb-hint{font-size:12px;color:var(--muted);margin-top:8px}
 .tb-mark{background:rgba(200,255,90,.25);color:var(--text);border-radius:3px}
 `;

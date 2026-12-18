@@ -283,3 +283,15 @@ Redistribution and use in source and binary forms, with or without modification,
 * Neither the name “Markdown” nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
 
 This software is provided by the copyright holders and contributors “as is” and any express or implied warranties, including, but not limited to, the implied warranties of merchantability and fitness for a particular purpose are disclaimed. In no event shall the copyright owner or contributors be liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) however caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this software, even if advised of the possibility of such damage.
+
+--- Wave 2 (site v26): image + PDF tools ---
+pdf-lib 1.17.1 (pdf-lib.min.js) — MIT License, Copyright (c) 2019 Andrew Dillon. https://github.com/Hopding/pdf-lib
+PDF.js 4.10.38 (pdfjs/pdf.min.mjs, pdf.worker.min.mjs, legacy build) — Apache License 2.0, Mozilla Foundation. https://github.com/mozilla/pdf.js
+tesseract.js 6.0.1 (tess/tesseract.min.js, worker.min.js) — Apache License 2.0. https://github.com/naptha/tesseract.js
+tesseract.js-core 6.0.0 (tess/core/*.wasm.js; Tesseract OCR engine) — Apache License 2.0. https://github.com/naptha/tesseract.js-core
+tessdata_fast kat/eng/rus (tess/lang/*.traineddata.gz) — Apache License 2.0, Google / tesseract-ocr. https://github.com/tesseract-ocr/tessdata_fast
+ONNX Runtime Web 1.20.1 (ort/ort.wasm.min.js, ort-wasm-simd-threaded.*) — MIT License, Microsoft Corporation. https://github.com/microsoft/onnxruntime
+U-2-Net "silueta" model (models/silueta.onnx, downloaded by get_models.ps1) — Apache License 2.0 (U-2-Net, Xuebin Qin et al.); distributed by rembg (MIT, Daniel Gatis). https://github.com/xuebinqin/U-2-Net , https://github.com/danielgatis/rembg
+JSZip 3.10.1 (jszip.min.js) — used under the MIT License (dual MIT/GPLv3). https://github.com/Stuk/jszip
+ImageTracer.js 1.2.6 (imagetracer.js) — The Unlicense (public domain), András Jankovics. https://github.com/jankovicsandras/imagetracerjs
+gifenc 1.0.3 (gifenc.mjs) — MIT License, Matt DesLauriers. https://github.com/mattdesl/gifenc
