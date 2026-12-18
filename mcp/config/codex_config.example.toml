@@ -1,0 +1,12 @@
+# PromptCraft MCP for OpenAI Codex (CLI and IDE extension).
+# Add this block to %USERPROFILE%\.codex\config.toml (Windows) or ~/.codex/config.toml.
+# Paths: the PC install folder from install.ps1. Use double backslashes in TOML strings.
+[mcp_servers.promptcraft]
+command = "python"
+args = ["C:\\PROMT CRAFter\\06_PROMPTCRAFT_MCP\\server\\promptcraft_mcp.py", "--db", "C:\\PROMT CRAFter\\06_PROMPTCRAFT_MCP\\data\\promptcraft.db"]
+startup_timeout_sec = 30
+tool_timeout_sec = 120
+
+[mcp_servers.promptcraft.env]
+PROMPTCRAFT_SITE_URL = "http://127.0.0.1:45925/GitHub-Prompt-DB/promptcraft/index.html"
+PYTHONIOENCODING = "utf-8"

@@ -64,3 +64,8 @@ python build/build_db.py ingest data/promptcraft.db my_prompts.json --domain vid
 ## ლიცენზიები
 
 ყოველ ჩანაწერს აქვს `license` და `rights`: `open`, `open, non-commercial` ან `closed: reference only`. დახურული ჩანაწერების ტექსტი ბაზაში არ ინახება (მხოლოდ აღწერა და ბმული). CC BY ავტორები უნდა მიეთითოს. ბაზა პირადია და არ ქვეყნდება.
+
+## Other clients
+- **OpenAI Codex (CLI / VS Code extension):** copy `config/codex_config.example.toml` into `~/.codex/config.toml` (Windows: `%USERPROFILE%\.codex\config.toml`), fix the two paths, then run `codex` and type `/mcp` to see the `promptcraft` tools. Or: `codex mcp add promptcraft -- python <path>\server\promptcraft_mcp.py --db <path>\data\promptcraft.db`.
+- **Cursor / Windsurf / VS Code (Copilot):** same stdio command in their `mcp.json` (`{"mcpServers":{"promptcraft":{"command":"python","args":[...]}}}`).
+- **ChatGPT (web / desktop):** ChatGPT connectors only reach *remote* MCP servers over HTTPS (Streamable HTTP), not a local stdio process. This server is local-only on purpose (the db holds closed-licence references). To use it in ChatGPT you would need an HTTP wrapper hosted behind HTTPS with auth, and only open-licence items exposed.
